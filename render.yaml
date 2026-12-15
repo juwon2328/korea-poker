@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: sutda-online
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: CLOUD
+        value: "1"
+      - key: TRUST_PROXY
+        value: "1"
