@@ -1,0 +1,3 @@
+/* 글꼴 (모두 SIL Open Font License 1.1 — FONT-LICENSES.txt 참고) */
+@font-face { font-family: 'Pretendard Variable'; font-weight: 45 920; font-style: normal; font-display: swap; src: url('PretendardVariable.woff2') format('woff2-variations'), url('PretendardVariable.woff2') format('woff2'); }
+@font-face { font-family: 'Gowun Batang'; font-weight: 700; font-style: normal; font-display: swap; src: url('GowunBatang-Bold.woff2') format('woff2'); }

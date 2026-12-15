@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>섯다 온라인</title>
+  <link rel="stylesheet" href="fonts/fonts.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="sutda.css" />
+</head>
+<body class="theme-hanji">
+  <!-- 1. 닉네임 -->
+  <section id="screen-login" class="screen">
+    <form id="login-form" class="panel login">
+      <div class="logo-cards" aria-hidden="true"><img class="lc a" src="hwatu/3g.svg" alt="" /><img class="lc b" src="hwatu/8g.svg" alt="" /></div>
+      <div class="logo">섯다 <span>온라인</span></div>
+      <p class="muted">2장 섯다 · 3장 섯다 · 최대 6인</p>
+      <input id="login-name" maxlength="12" placeholder="닉네임 (최대 12자)" autocomplete="off" required />
+      <button class="btn gold" type="submit">입장하기</button>
+    </form>
+  </section>
+
+  <!-- 2. 로비 -->
+  <section id="screen-lobby" class="screen hidden">
+    <header class="topbar">
+      <div class="logo small">🎴 섯다</div>
+      <div class="spacer"></div>
+      <span class="muted">👤 <b id="lobby-name"></b></span>
+      <button id="btn-rename" class="btn ghost sm">닉네임 변경</button>
+    </header>
+    <div class="server-bar">
+      <span>🖥 접속 중인 서버 <b id="srv-addr"></b></span>
+      <button id="btn-copy-addr" class="btn ghost sm">다른 사람 접속 주소 복사</button>
+      <span class="muted">· 현재 접속자 <b id="srv-online">-</b>명</span>
+      <span class="muted srv-tip">같은 서버 주소로 접속한 사람끼리만 방 목록이 공유됩니다.</span>
+    </div>
+    <main class="lobby">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>방 목록</h2>
+          <form id="join-form" class="inline">
+            <input id="join-code" maxlength="5" placeholder="방 코드" autocomplete="off" />
+            <button class="btn sm">코드로 입장</button>
+          </form>
+          <button id="btn-refresh" class="btn ghost sm">새로고침</button>
+        </div>
+        <div id="join-msg" class="join-msg"></div>
+        <div id="room-list" class="room-list"></div>
+      </div>
+
+      <form id="create-form" class="panel create">
+        <h2>방 만들기 <small class="muted">(만든 사람이 방장)</small></h2>
+        <div class="variant-pick">
+          <label><input type="radio" name="variant" value="two" checked /><span><b>2장 섯다</b><small>1장씩 두 번 받고 승부</small></span></label>
+          <label><input type="radio" name="variant" value="three" /><span><b>3장 섯다</b><small>3장 중 좋은 2장 골라 승부</small></span></label>
+        </div>
+        <label>방 이름<input name="name" maxlength="20" placeholder="예) 뚜뚜네 사랑방" /></label>
+        <label>방 비밀번호 <small>(선택 · 비우면 누구나 입장)</small><input name="password" maxlength="20" autocomplete="off" placeholder="외부 공개 시 설정 권장" /></label>
+        <label>플레이어 시작 금액<input name="startMoney" type="number" step="1000" min="10000" value="100000" required /></label>
+        <label>기본 판돈 (매 판 참가비 · 삥 금액)<input name="ante" type="number" step="100" min="100" value="1000" /></label>
+        <div class="row2">
+          <label>최대 인원
+            <select name="maxPlayers"><option>6</option><option>5</option><option>4</option><option>3</option><option>2</option></select>
+          </label>
+          <label>턴 제한 시간(초)<input name="turnSeconds" type="number" min="10" max="90" value="20" required /></label>
+        </div>
+        <p class="hint">※ 칩을 모두 잃으면 <b>파산</b> 처리되고, 칩이 남은 사람이 1명이 되면 게임이 끝납니다.</p>
+        <button class="btn gold" type="submit">방 만들기</button>
+      </form>
+    </main>
+  </section>
+
+  <!-- 3. 테이블 -->
+  <section id="screen-table" class="screen hidden">
+    <header class="topbar">
+      <div class="logo small">🎴</div>
+      <b id="t-name"></b>
+      <button id="t-code" class="code" title="클릭해서 코드 복사"></button>
+      <span class="pill variant" id="t-variant"></span>
+      <span class="pill" id="t-phase"></span>
+      <span class="pill" id="t-hand"></span>
+      <span class="pill" id="t-stakes"></span>
+      <div class="spacer"></div>
+      <button id="btn-leave" class="btn ghost sm">나가기</button>
+    </header>
+
+    <main class="table-layout">
+      <div class="felt sutda">
+<div class="table-shape" aria-hidden="true"></div>
+        <div id="ring" class="ring">
+          <div class="center">
+            <div class="deck-pile" id="deck" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div id="pot" class="pot hidden"></div>
+            <div id="status-text" class="status-text"></div>
+            <div class="timer"><div id="timer-bar"></div></div>
+            <div id="result-banner" class="result-banner hidden"></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="tabs">
+          <button class="tab active" data-tab="log">진행 · 채팅</button>
+          <button class="tab" data-tab="ranks">족보표</button>
+        </div>
+        <div id="tab-log" class="tab-body">
+          <div id="log" class="log"></div>
+          <form id="chat-form" class="chat">
+            <input id="chat-input" maxlength="200" placeholder="메시지 입력" autocomplete="off" />
+            <button class="btn sm">전송</button>
+          </form>
+        </div>
+        <div id="tab-ranks" class="tab-body hidden">
+          <div id="ranks" class="ranks"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="controls">
+      <div class="me-box">
+        <div class="muted">내 칩</div>
+        <div id="me-balance" class="balance"></div>
+        <div id="me-chips" class="chip-summary"></div>
+      </div>
+
+      <div class="myhand" id="myhand">
+        <div class="mh-label" id="mh-label">현재 족보</div>
+        <div class="mh-name" id="mh-name">-</div>
+        <button class="mh-link" id="mh-link" type="button">족보표 보기 ›</button>
+      </div>
+
+      <div class="control-main">
+        <div id="choose-box" class="choose hidden">
+          <div class="choose-title" id="choose-title"></div>
+          <div class="choose-cards" id="choose-cards"></div>
+          <div class="choose-row">
+            <span class="choose-preview" id="choose-preview"></span>
+            <button class="btn ghost sm" id="btn-choose-reset">다시 고르기</button>
+            <button class="btn gold" id="btn-choose-ok" disabled>선택 완료</button>
+          </div>
+        </div>
+        <div id="action-box" class="actions hidden"></div>
+        <div id="idle-msg" class="idle muted"></div>
+      </div>
+
+      <div id="host-controls" class="host hidden">
+        <div class="muted">👑 방장</div>
+        <button class="btn gold" id="btn-start">게임 시작</button>
+        <button class="btn ghost sm" id="btn-end">게임 종료</button>
+      </div>
+    </footer>
+
+    <div id="modal" class="modal hidden">
+      <div class="panel modal-box">
+        <h2>🏁 최종 결과</h2>
+        <div id="ranking"></div>
+        <div class="modal-actions">
+          <button class="btn gold hidden" id="btn-restart">새 게임 (칩 초기화)</button>
+          <button class="btn ghost" id="btn-modal-leave">로비로</button>
+          <button class="btn ghost" id="btn-modal-close">테이블 보기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast"></div>
+  <script src="socket.io.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
